@@ -1,6 +1,7 @@
 target/
 .vscode/
 build/
+build.sh
 # NetBeans
 nbproject/private/
 nbbuild/

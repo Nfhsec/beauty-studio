@@ -1,5 +1,6 @@
 package com.beautyglow;
 
+import com.beautyglow.config.AppConfig;
 import com.beautyglow.dao.CustomerDao;
 import com.beautyglow.dao.EmployeeDao;
 import com.beautyglow.dao.TreatmentDao;
@@ -7,6 +8,7 @@ import com.beautyglow.dao.TransactionDao;
 import com.beautyglow.dao.impl.*;
 import com.beautyglow.model.*;
 import com.beautyglow.ui.LoginFrame;
+import com.beautyglow.util.IdGenerator;
 import com.beautyglow.util.UIStyle;
 
 import javax.swing.*;
@@ -33,11 +35,16 @@ public class Main {
         // Set up Nimbus look-and-feel for modern UI
         setupLookAndFeel();
 
-        // Initialize data access layer
+        // Initialize data access layer (in-memory or database based on AppConfig)
         initializeDaos();
 
-        // Load seed data
-        loadSeedData();
+        // Load seed data only in in-memory mode
+        if (!AppConfig.USE_DATABASE) {
+            loadSeedData();
+        } else {
+            // Sync ID generator with database to avoid conflicts
+            IdGenerator.syncWithDatabase();
+        }
 
         // Launch login screen
         SwingUtilities.invokeLater(() -> {
@@ -75,17 +82,27 @@ public class Main {
 
     /**
      * Initializes all DAO implementations.
-     * Using in-memory storage for now; database implementations can be swapped in later.
+     * Uses MySQL DAOs if AppConfig.USE_DATABASE is true, otherwise uses in-memory DAOs.
      */
     public static void initializeDaos() {
-        customerDao = new InMemoryCustomerDao();
-        employeeDao = new InMemoryEmployeeDao();
-        treatmentDao = new InMemoryTreatmentDao();
-        transactionDao = new InMemoryTransactionDao();
+        if (AppConfig.USE_DATABASE) {
+            customerDao = new MySqlCustomerDao();
+            employeeDao = new MySqlEmployeeDao();
+            treatmentDao = new MySqlTreatmentDao();
+            transactionDao = new MySqlTransactionDao();
+            System.out.println("Using MySQL database");
+        } else {
+            customerDao = new InMemoryCustomerDao();
+            employeeDao = new InMemoryEmployeeDao();
+            treatmentDao = new InMemoryTreatmentDao();
+            transactionDao = new InMemoryTransactionDao();
+            System.out.println("Using in-memory storage");
+        }
     }
 
     /**
      * Loads sample seed data so the app is demoable immediately.
+     * Only called when USE_DATABASE is false.
      */
     public static void loadSeedData() {
         // Sample customers
@@ -101,23 +118,16 @@ public class Main {
                 "Jl. Ahmad Yani No. 89, Surabaya", "P", "2024-05-12"));
 
         // Sample employees
-        employeeDao.add(new Employee("E001", "Anisa Rahman", "Terapis Senior", "089123456789"));
-        employeeDao.add(new Employee("E002", "Budi Santoso", "Terapis", "089123456790"));
-        employeeDao.add(new Employee("E003", "Citra Dewi", "Kasir", "089123456791"));
-        employeeDao.add(new Employee("E004", "Dian Pratama", "Terapis", "089123456792"));
-        employeeDao.add(new Employee("E005", "Eko Wijaya", "Terapis Senior", "089123456793"));
+        employeeDao.add(new Employee("P001", "Nina Kurniawati", "Terapis", "081211112222"));
+        employeeDao.add(new Employee("P002", "Siti Aminah", "Terapis", "081233334444"));
+        employeeDao.add(new Employee("P003", "Rudi Hartono", "Kasir", "081255556666"));
 
         // Sample treatments
-        treatmentDao.add(new Treatment("T001", "Facial Gold", "Facial", 150000, 60));
-        treatmentDao.add(new Treatment("T002", "Facial Basic", "Facial", 75000, 45));
-        treatmentDao.add(new Treatment("T003", "Facial Acne", "Facial", 100000, 50));
-        treatmentDao.add(new Treatment("T004", "Full Body Massage", "Massage", 200000, 90));
-        treatmentDao.add(new Treatment("T005", "Back Massage", "Massage", 120000, 45));
-        treatmentDao.add(new Treatment("T006", "Hair Treatment", "Hair", 85000, 40));
-        treatmentDao.add(new Treatment("T007", "Hair Coloring", "Hair", 350000, 120));
-        treatmentDao.add(new Treatment("T008", "Manicure", "Nail", 50000, 30));
-        treatmentDao.add(new Treatment("T009", "Pedicure", "Nail", 55000, 35));
-        treatmentDao.add(new Treatment("T010", "Makeup", "Makeup", 250000, 60));
+        treatmentDao.add(new Treatment("T001", "Facial Basic", "Facial", 150000, 60));
+        treatmentDao.add(new Treatment("T002", "Facial Premium", "Facial", 250000, 90));
+        treatmentDao.add(new Treatment("T003", "Body Massage", "Massage", 200000, 60));
+        treatmentDao.add(new Treatment("T004", "Hair Spa", "Hair", 175000, 75));
+        treatmentDao.add(new Treatment("T005", "Manicure & Pedicure", "Nail", 120000, 45));
     }
 
     /**
