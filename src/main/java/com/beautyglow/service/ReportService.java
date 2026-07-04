@@ -123,7 +123,7 @@ public class ReportService {
         sb.append("----------------------------------------\n");
 
         for (TreatmentReportItem item : getTreatmentReport()) {
-            sb.append(String.format("%-8s %-18s %-10s Rp %8,.0f %6d\n",
+            sb.append(String.format("%-8s %-18s %-10s Rp %10.0f %6d\n",
                     item.treatment.getId(),
                     truncate(item.treatment.getName(), 18),
                     item.treatment.getCategory(),
@@ -156,7 +156,7 @@ public class ReportService {
 
         List<Transaction> transactions = getTransactionReport(startDate, endDate);
         for (Transaction t : transactions) {
-            sb.append(String.format("%-10s %-12s %-15s Rp %8,.0f\n",
+            sb.append(String.format("%-10s %-12s %-15s Rp %10.0f\n",
                     t.getId(),
                     t.getDateTime().toLocalDate().format(DATE_FORMATTER),
                     truncate(t.getCustomer() != null ? t.getCustomer().getName() : "-", 15),
@@ -185,21 +185,21 @@ public class ReportService {
                 startDate.format(DATE_FORMATTER), endDate.format(DATE_FORMATTER)));
         sb.append("----------------------------------------\n");
         sb.append("REKAPITULASI\n");
-        sb.append(String.format("Total Pendapatan : Rp %12,.0f\n", report.totalRevenue));
+        sb.append(String.format("Total Pendapatan : Rp %12.0f\n", report.totalRevenue));
         sb.append(String.format("Jumlah Transaksi: %d\n", report.transactionCount));
         if (report.transactionCount > 0) {
-            sb.append(String.format("Rata-rata/Transaksi: Rp %9,.0f\n",
+            sb.append(String.format("Rata-rata/Transaksi: Rp %10.0f\n",
                     report.totalRevenue / report.transactionCount));
         }
         sb.append("----------------------------------------\n");
 
         if (!report.dailyRevenue.isEmpty()) {
             sb.append("PER HARI\n");
-            sb.append(String.format("%-12s %15s\n", "Tanggal", "Total"));
+            sb.append(String.format("%-12s %12s\n", "Tanggal", "Total"));
             sb.append("----------------------------------------\n");
             report.dailyRevenue.entrySet().stream()
                     .sorted(Map.Entry.comparingByKey())
-                    .forEach(e -> sb.append(String.format("%-12s Rp %12,.0f\n",
+                    .forEach(e -> sb.append(String.format("%-12s Rp %10.0f\n",
                             e.getKey().format(DATE_FORMATTER), e.getValue())));
             sb.append("========================================\n");
         }

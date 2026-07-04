@@ -77,7 +77,7 @@ public class Main {
      * Initializes all DAO implementations.
      * Using in-memory storage for now; database implementations can be swapped in later.
      */
-    private static void initializeDaos() {
+    public static void initializeDaos() {
         customerDao = new InMemoryCustomerDao();
         employeeDao = new InMemoryEmployeeDao();
         treatmentDao = new InMemoryTreatmentDao();
@@ -87,7 +87,7 @@ public class Main {
     /**
      * Loads sample seed data so the app is demoable immediately.
      */
-    private static void loadSeedData() {
+    public static void loadSeedData() {
         // Sample customers
         customerDao.add(new Customer("C001", "Sari Wulandari", "081234567890",
                 "Jl. Sudirman No. 123, Jakarta", "P", "2024-01-15"));

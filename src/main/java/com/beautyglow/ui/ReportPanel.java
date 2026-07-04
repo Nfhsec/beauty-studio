@@ -13,6 +13,8 @@ import javax.swing.table.JTableHeader;
 import java.awt.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -61,6 +63,9 @@ public class ReportPanel extends JPanel {
         add(createHeaderPanel(), BorderLayout.NORTH);
         add(createMainPanel(), BorderLayout.CENTER);
         add(createFooterPanel(), BorderLayout.SOUTH);
+
+        // Generate initial report
+        generateReport();
     }
 
     private JPanel createHeaderPanel() {
@@ -102,8 +107,10 @@ public class ReportPanel extends JPanel {
         endDateSpinner.setPreferredSize(new Dimension(120, 36));
 
         // Set default dates
-        java.util.Date today = java.sql.Date.valueOf(LocalDate.now());
-        java.util.Date monthAgo = java.sql.Date.valueOf(LocalDate.now().minusMonths(1));
+        Date today = new Date();
+        Calendar cal = Calendar.getInstance();
+        cal.add(Calendar.MONTH, -1);
+        Date monthAgo = cal.getTime();
         startDateSpinner.setValue(monthAgo);
         endDateSpinner.setValue(today);
 
@@ -268,8 +275,10 @@ public class ReportPanel extends JPanel {
 
     private void viewAllData() {
         // Reset date to all time
-        java.sql.Date allTime = java.sql.Date.valueOf(LocalDate.of(2020, 1, 1));
-        java.sql.Date today = java.sql.Date.valueOf(LocalDate.now());
+        Calendar cal = Calendar.getInstance();
+        cal.set(2020, Calendar.JANUARY, 1);
+        Date allTime = cal.getTime();
+        Date today = new Date();
         startDateSpinner.setValue(allTime);
         endDateSpinner.setValue(today);
         generateReport();
@@ -341,8 +350,10 @@ public class ReportPanel extends JPanel {
     }
 
     private void showTransactionReport() {
-        LocalDate startDate = ((java.sql.Date) startDateSpinner.getValue()).toLocalDate();
-        LocalDate endDate = ((java.sql.Date) endDateSpinner.getValue()).toLocalDate();
+        Date startDateObj = (Date) startDateSpinner.getValue();
+        Date endDateObj = (Date) endDateSpinner.getValue();
+        LocalDate startDate = startDateObj.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+        LocalDate endDate = endDateObj.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
 
         String[] columns = {"ID Transaksi", "Tanggal", "Pelanggan", "Terapis", "Total"};
         tableModel = new DefaultTableModel(columns, 0) {
@@ -375,8 +386,10 @@ public class ReportPanel extends JPanel {
     }
 
     private void showRevenueReport() {
-        LocalDate startDate = ((java.sql.Date) startDateSpinner.getValue()).toLocalDate();
-        LocalDate endDate = ((java.sql.Date) endDateSpinner.getValue()).toLocalDate();
+        Date startDateObj = (Date) startDateSpinner.getValue();
+        Date endDateObj = (Date) endDateSpinner.getValue();
+        LocalDate startDate = startDateObj.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+        LocalDate endDate = endDateObj.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
 
         ReportService.RevenueReport report = reportService.getRevenueReport(startDate, endDate);
 
@@ -431,13 +444,17 @@ public class ReportPanel extends JPanel {
                 reportText = reportService.formatTreatmentReport();
                 break;
             case TRANSACTION:
-                LocalDate startDate = ((java.sql.Date) startDateSpinner.getValue()).toLocalDate();
-                LocalDate endDate = ((java.sql.Date) endDateSpinner.getValue()).toLocalDate();
+                Date startDateObj = (Date) startDateSpinner.getValue();
+                Date endDateObj = (Date) endDateSpinner.getValue();
+                LocalDate startDate = startDateObj.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+                LocalDate endDate = endDateObj.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
                 reportText = reportService.formatTransactionReport(startDate, endDate);
                 break;
             case REVENUE:
-                LocalDate start = ((java.sql.Date) startDateSpinner.getValue()).toLocalDate();
-                LocalDate end = ((java.sql.Date) endDateSpinner.getValue()).toLocalDate();
+                Date startObj = (Date) startDateSpinner.getValue();
+                Date endObj = (Date) endDateSpinner.getValue();
+                LocalDate start = startObj.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+                LocalDate end = endObj.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
                 reportText = reportService.formatRevenueReport(start, end);
                 break;
             default:
