@@ -27,6 +27,9 @@ public class Main {
     public static AdminUser currentUser;
 
     public static void main(String[] args) {
+        System.setProperty("awt.useSystemAAFontSettings", "on");
+        System.setProperty("swing.aatext", "true");
+
         // Set up Nimbus look-and-feel for modern UI
         setupLookAndFeel();
 
